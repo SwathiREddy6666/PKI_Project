@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resource A - Video Stream Viewer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 20px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        #videoStream {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .status {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .controls input[type="text"] {
+            width: 60%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .controls button {
+            padding: 10px 20px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .info-box h3 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .info-box ul {
+            margin: 10px 0;
+        }
+        .info-box code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Resource A - Video Stream Viewer</h1>
+        <p class="subtitle">Secure DroidCam Video Proxy</p>
+
+        <div id="status" class="status loading">
+            Initializing video stream...
+        </div>
+
+        <div class="video-container">
+            <img id="videoStream" src="/proxy/video" alt="Video Stream">
+        </div>
+
+        <div class="controls">
+            <input type="text" id="customUrl" placeholder="Custom video URL (e.g., http://192.168.1.10:4747/video)">
+            <br><br>
+            <button class="btn-primary" onclick="loadStream()">Load Stream</button>
+            <button class="btn-secondary" onclick="useDefault()">Use Default</button>
+            <button class="btn-secondary" onclick="refreshStream()">Refresh</button>
+        </div>
+
+        <div class="info-box">
+            <h3>ℹ️ How to Use</h3>
+            <ul>
+                <li><strong>Default Stream:</strong> Connects to <code>http://192.168.1.10:4747/video</code></li>
+                <li><strong>Custom Stream:</strong> Enter your DroidCam IP and port in the input field</li>
+                <li><strong>DroidCam Setup:</strong>
+                    <ol>
+                        <li>Install DroidCam on your phone</li>
+                        <li>Start the app and note the IP address</li>
+                        <li>Use that IP in the format: <code>http://IP:4747/video</code></li>
+                    </ol>
+                </li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h3>🔐 Certificate Status</h3>
+            <div id="certStatus">Loading certificate status...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentUrl = '/proxy/video';
+
+        // Load stream with custom URL
+        function loadStream() {
+            const customUrl = document.getElementById('customUrl').value;
+            if (customUrl) {
+                currentUrl = `/proxy/video?url=${encodeURIComponent(customUrl)}`;
+                document.getElementById('videoStream').src = currentUrl;
+                updateStatus('Loading custom stream...', 'loading');
+            } else {
+                updateStatus('Please enter a URL', 'error');
+            }
+        }
+
+        // Use default stream
+        function useDefault() {
+            currentUrl = '/proxy/video';
+            document.getElementById('videoStream').src = currentUrl;
+            document.getElementById('customUrl').value = '';
+            updateStatus('Loading default stream...', 'loading');
+        }
+
+        // Refresh current stream
+        function refreshStream() {
+            const img = document.getElementById('videoStream');
+            const currentSrc = img.src;
+            img.src = '';
+            setTimeout(() => {
+                img.src = currentSrc + (currentSrc.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
+                updateStatus('Refreshing stream...', 'loading');
+            }, 100);
+        }
+
+        // Update status message
+        function updateStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        // Check if video loaded successfully
+        document.getElementById('videoStream').onload = function() {
+            updateStatus('✓ Video stream connected successfully!', 'success');
+        };
+
+        // Handle video load errors
+        document.getElementById('videoStream').onerror = function() {
+            updateStatus('✗ Failed to load video stream. Check DroidCam connection.', 'error');
+        };
+
+        // Load certificate status
+        fetch('/status')
+            .then(response => response.json())
+            .then(data => {
+                const certDiv = document.getElementById('certStatus');
+                const status = data.certificate_status;
+                
+                if (status.has_certificate) {
+                    certDiv.innerHTML = `
+                        <p>✓ <strong>Certificate Active</strong></p>
+                        <ul>
+                            <li>Service: ${data.service}</li>
+                            <li>Certificate: Valid</li>
+                            <li>Files Present: ${Object.values(data.files).every(v => v) ? 'Yes' : 'Some missing'}</li>
+                        </ul>
+                    `;
+                } else {
+                    certDiv.innerHTML = `
+                        <p>⚠ <strong>No Certificate</strong></p>
+                        <p>Error: ${status.error || 'Unknown'}</p>
+                    `;
+                }
+            })
+            .catch(error => {
+                document.getElementById('certStatus').innerHTML = 
+                    `<p>✗ Failed to load certificate status</p>`;
+            });
+    </script>
+</body>
+</html>
+
